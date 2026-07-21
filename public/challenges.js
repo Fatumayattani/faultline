@@ -78,8 +78,8 @@ export const challenges = [
     verificationOptions: ["Look for a counterexample", "Inspect the denominator", "Run the code", "Check the date"],
     explanation: "The familiar 100°C value assumes standard atmospheric pressure. Lower pressure at higher altitude lowers the boiling point.",
     clue: "Which hidden condition makes the familiar number true?",
-    sourceLabel: "USGS Water Science School — Boiling Point and Altitude",
-    sourceUrl: "https://www.usgs.gov/water-science-school/science/facts-about-water",
+    sourceLabel: "USGS Yellowstone Volcano Observatory — Boiling Water",
+    sourceUrl: "https://www.usgs.gov/observatories/yvo/news/how-hot-are-yellowstones-boiling-waters-some-are-hotter-others",
     sourceExcerpt: "Water boils at lower temperatures as elevation increases and atmospheric pressure decreases.",
     xp: 90
   },
@@ -302,8 +302,8 @@ export const challenges = [
     verificationOptions: ["Inspect the denominator", "Check the date", "Run the code", "Check the original source"],
     explanation: "A self-selected sample can differ sharply from the population. The size of the reported percentage does not eliminate selection bias.",
     clue: "Who had a chance to answer, and who actually chose to?",
-    sourceLabel: "Pew Research Center — Writing Survey Questions",
-    sourceUrl: "https://www.pewresearch.org/writing-survey-questions/",
+    sourceLabel: "Pew Research Center — U.S. Surveys FAQ",
+    sourceUrl: "https://www.pewresearch.org/u-s-surveys/frequently-asked-questions/",
     sourceExcerpt: "Survey quality depends on sampling, question wording, mode, and who responds—not just the final percentage.",
     xp: 100
   },
@@ -330,8 +330,8 @@ export const challenges = [
     verificationOptions: ["Check the original source", "Inspect the denominator", "Check the date", "Run the code"],
     explanation: "A source may exist yet fail to support the claim attached to it. Verification requires opening the source and checking the actual evidence.",
     clue: "A citation answers 'where?', not automatically 'does it support this?'.",
-    sourceLabel: "Stanford History Education Group — Civic Online Reasoning",
-    sourceUrl: "https://cor.inquirygroup.org/",
+    sourceLabel: "Digital Inquiry Group — Evaluating Evidence",
+    sourceUrl: "https://cor.inquirygroup.org/curriculum/lessons/evaluating-evidence/",
     sourceExcerpt: "Effective evaluation requires investigating the source and tracing claims to their original context.",
     xp: 120
   }

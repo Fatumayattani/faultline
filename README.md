@@ -2,323 +2,449 @@
   <img src="public/faultline-logo.png" alt="Faultline logo" width="440" />
 </p>
 
-<h3 align="center">Find the exact sentence where an AI answer stops being trustworthy.</h3>
+<h1 align="center">Faultline</h1>
 
 <p align="center">
-  <strong>OpenAI Build Week · Education Track</strong><br />
-  A colorful daily reasoning game for learning how to inspect, diagnose, and verify AI answers.
+  <strong>Find the exact point where an AI answer stops being trustworthy.</strong>
+</p>
+
+<p align="center">
+  A colorful daily reasoning game that helps learners identify misleading claims, broken logic, weak evidence, missing context, and other subtle faults hidden inside confident answers.
+</p>
+
+<p align="center">
+  <a href="#getting-started">Getting Started</a> •
+  <a href="#how-the-game-works">Gameplay</a> •
+  <a href="#creator-lab">Creator Lab</a> •
+  <a href="#testing">Testing</a> •
+  <a href="#codex-and-gpt-56">Codex and GPT-5.6</a>
 </p>
 
 ---
 
-## What is Faultline?
+## Overview
 
-Faultline gives players two polished answers to the same question. Both sound convincing, but one contains a precise reasoning or factual failure.
+AI-generated answers can be polished, confident, and still wrong.
 
-The player must:
+Students are often told to “verify AI output,” but they are rarely given a practical way to develop that skill. Faultline turns AI literacy into a short, interactive game.
 
-1. choose the unreliable answer,
-2. tap the exact sentence where it breaks,
-3. diagnose the type of fault, and
-4. choose the strongest way to verify it.
+In every challenge, players compare two convincing answers. One contains a subtle but meaningful flaw. The goal is not simply to guess which answer is incorrect. Players must locate the exact sentence where the reasoning breaks, diagnose the type of fault, and choose the best way to verify the claim.
 
-Faultline rewards **how a learner evaluates an answer**, not merely whether they guessed the correct card.
+Faultline is designed for the **Education** track of OpenAI Build Week.
 
-> **No API key is required.** The complete game, Creator Lab, progress system, and challenge pack run locally with zero runtime model calls, accounts, databases, paid credits, or external services.
-
-## Why it matters
-
-“Always verify AI answers” is common advice, but verification is a skill that improves through practice. Faultline turns that skill into a short, repeatable game loop built around precise sentence selection, reasoning diagnosis, evidence, and source inspection.
-
-Instead of teaching learners to distrust every AI answer, Faultline trains **calibrated trust**: know what holds up, what does not, and what to check next.
-
-## Core experience
-
-- **Daily Faultline** — one short challenge designed for a two-minute habit
-- **Practice Arena** — 12 curated challenges across Science, History, Code, and Media
-- **Sentence-level fault selection** — guessing the unreliable answer is not enough
-- **Diagnosis round** — identify the reasoning failure behind the answer
-- **Verification round** — select the best evidence-checking strategy
-- **Fault Deck** — collect and master recurring AI failure patterns
-- **Progression** — XP, levels, streaks, speed bonuses, hints, and mastery tracking
-- **Creator Lab** — build, validate, preview, play, and export custom challenges locally
-- **Evidence reveals** — every curated challenge includes a visible source and supporting evidence
+---
 
 ## Screenshots
 
 ### Home
 
-![Faultline home screen with the new logo](docs/home.png)
+![Faultline home screen](docs/home.png)
 
-### Find the crack
+### Challenge
 
-![Faultline sentence-selection round](docs/game.png)
+![Faultline gameplay screen](docs/game.png)
 
-### Evidence reveal
+### Result
 
-![Faultline result and evidence screen](docs/reveal.png)
+![Faultline result screen](docs/reveal.png)
 
-### Creator Lab
+---
 
-![Faultline local Creator Lab](docs/creator.png)
+## The Problem
 
-## Game loop
+Students increasingly use AI for:
 
-| Round | Player action | Points |
-|---|---|---:|
-| Inspect | Locate the unreliable answer | 20 |
-| Crack | Select the exact faulty sentence | 40 |
-| Diagnose | Name the fault type | 20 |
-| Verify | Choose the strongest verification move | 20 |
-| Bonus | Complete a perfect round within 45 seconds | +10 |
+- Homework explanations
+- Research
+- Coding assistance
+- Essay preparation
+- Revision
+- Fact-checking
+- Understanding unfamiliar subjects
 
-Using a clue costs 10 points. Incorrect crack attempts cost 5 points each, capped at 20 points.
+The difficult part is no longer simply obtaining an answer. It is deciding whether the answer deserves to be trusted.
 
-## Fault types
+Traditional quizzes usually test whether a learner remembers the correct fact. Faultline tests whether the learner can:
 
-The current Fault Deck includes:
+- Detect a subtle error
+- Identify the precise faulty claim
+- Classify the reasoning failure
+- Choose an appropriate verification method
+- Explain why the answer is unreliable
 
-- Wrong Cause
-- Invented Fact
-- Missing Context
-- Outdated Truth
-- Number Trick
-- Citation Mirage
-- Overgeneralisation
-- Edge-Case Failure
-- False Comparison
+This makes the learning process active rather than passive.
 
-Each category represents a recurring way an answer can sound fluent while its reasoning fails.
+---
+
+## How the Game Works
+
+Each round follows four stages.
+
+### 1. Compare
+
+The player receives one question and two well-written answers.
+
+Both answers are intentionally plausible. One is reliable, while the other contains a specific fault.
+
+### 2. Locate
+
+The player selects the unreliable answer and identifies the exact sentence where the answer breaks.
+
+Choosing the correct answer card is not enough. The player must locate the actual fault.
+
+### 3. Diagnose
+
+The player identifies the type of reasoning problem, such as:
+
+- Wrong cause
+- Missing context
+- Invented fact
+- Misleading statistic
+- Citation mismatch
+- Overgeneralization
+- Outdated information
+- Hidden assumption
+- Edge-case failure
+- Unsupported conclusion
+
+### 4. Verify
+
+The player chooses the most useful next verification action.
+
+Examples include:
+
+- Check the original source
+- Compare the claim with a primary reference
+- Inspect the sample size
+- Search for counterexamples
+- Run the code
+- Verify the date
+- Check whether the cited material supports the conclusion
+
+After submission, Faultline reveals the correct reasoning, supporting evidence, score breakdown, XP, and mastery progress.
+
+---
+
+## Core Features
+
+### Daily Challenge
+
+A featured challenge gives learners a quick daily reasoning exercise.
+
+Each round is designed to take only a few minutes.
+
+### Practice Arena
+
+Players can continue practising across several categories:
+
+- Science
+- History
+- Programming
+- Media literacy
+
+### Exact Fault Selection
+
+Players must identify the precise faulty sentence rather than merely selecting the weaker answer.
+
+This distinguishes genuine understanding from a lucky guess.
+
+### Fault Diagnosis
+
+Every challenge is connected to a specific reasoning-fault category.
+
+Players gradually build skill in recognising different forms of unreliable reasoning.
+
+### Verification Strategy
+
+Faultline does not stop at identifying that something is wrong.
+
+Players must decide how the claim should be checked.
+
+### Scoring
+
+A round can award points for:
+
+| Action | Points |
+|---|---:|
+| Selecting the unreliable answer | 20 |
+| Locating the exact faulty sentence | 40 |
+| Identifying the fault category | 20 |
+| Choosing the verification method | 20 |
+| Clean speed bonus | 10 |
+
+A clean speed bonus is only awarded when the player:
+
+- Completes the round within the qualifying time
+- Uses no clue
+- Makes no incorrect fault selections
+- Chooses the correct diagnosis
+- Chooses the correct verification method
+
+Penalties and bonuses are displayed clearly on the result screen.
+
+### XP and Progress
+
+Faultline tracks:
+
+- Total XP
+- Player level
+- Daily streak
+- Challenge completion
+- Fault-category mastery
+- Recent results
+- Daily rewards
+
+XP is awarded once per challenge per UTC day. Replays still contribute to practice and mastery without allowing repeated same-day XP farming.
+
+### Fault Deck
+
+Each fault category appears as a collectible mastery card.
+
+The deck helps players see:
+
+- Categories they have encountered
+- Categories they have mastered
+- Categories that still need practice
+- Progress across different reasoning skills
+
+### Clues
+
+Players can request a clue when stuck.
+
+Using a clue reduces the final score and prevents a perfect clean-round bonus.
+
+### Persistent Progress
+
+Progress is stored in the browser so that XP, mastery, streaks, and results remain available after refresh.
+
+Malformed or legacy stored data is normalized safely. If browser storage is unavailable, gameplay continues in memory rather than blocking the round.
+
+### Responsive Design
+
+Faultline is designed for:
+
+- Desktop
+- Tablet
+- Mobile
+- Keyboard navigation
+- Reduced-motion preferences
+- Screen-reader support
+
+---
 
 ## Creator Lab
 
-Creator Lab lets teachers, curriculum designers, and learners build a challenge entirely in the browser.
+Creator Lab allows teachers, students, and challenge designers to build their own Faultline rounds.
 
-A valid challenge contains:
+A creator can define:
 
-1. a title, category, difficulty, and question,
-2. exactly three sentences in Answer A,
-3. exactly three sentences in Answer B,
-4. one labelled flawed answer,
-5. one labelled faulty sentence,
-6. one fault type,
-7. one correct verification strategy,
-8. an explanation and player clue, and
-9. a source label and evidence excerpt.
+- A question
+- Two three-sentence answers
+- Which answer is flawed
+- The exact faulty sentence
+- The fault category
+- Four verification choices
+- The correct verification strategy
+- An explanation
+- A clue
+- Supporting evidence
+- A source reference
+- Difficulty and category
 
-Creator Lab then:
+Creator Lab validates the challenge locally before it can be played.
 
-- validates the draft locally,
-- previews the intended fault,
-- stores the latest draft in browser storage,
-- runs it through the real game loop, and
-- exports it as JSON for review or inclusion in a future challenge pack.
+Validation includes:
 
-Nothing is uploaded or sent to a model.
+- Exactly two answers
+- Exactly three sentences per answer
+- Exactly one flawed answer
+- A faulty sentence that appears verbatim in the flawed answer
+- Unique verification choices
+- Exactly one correct verification strategy
+- Valid categories and identifiers
+- Complete explanation and reveal information
+- Safe source formatting
 
-## Quick start
+Creators can:
 
-### Requirements
+- Preview the challenge
+- Play it through the normal game flow
+- Save the latest valid draft locally
+- Export the challenge as JSON
 
-- Node.js 20 or newer
-- No API key
-- No database
-- No package installation
+Creator Lab content should still be reviewed by its creator before being shared with learners.
 
-```bash
-git clone https://github.com/Fatumayattani/faultline.git
-cd faultline
-npm start
-```
+---
 
-Open:
+## Curated Challenge Pack
 
-```text
-http://localhost:3000
-```
+Faultline includes a curated challenge collection covering several reasoning patterns and subjects.
 
-For automatic reload while editing:
+Each curated challenge includes:
 
-```bash
-npm run dev
-```
+- A clear learning objective
+- Two plausible answers
+- One intended fault
+- One addressable faulty sentence
+- A fault category
+- Verification options
+- A correct verification method
+- An explanation
+- Supporting evidence
+- A source reference
 
-## Tests
+The included challenges are structurally validated through automated tests and reviewed for educational clarity.
 
-Run the complete test suite:
+---
 
-```bash
-npm test
-```
+## Challenge Integrity
 
-Run syntax checks and all automated tests:
+Faultline validates challenge data before use.
 
-```bash
-npm run check
-```
+The validation layer checks:
 
-The suite covers:
+- Unique challenge IDs
+- Supported categories
+- Supported difficulty levels
+- Valid XP values
+- Exactly two answers
+- Unique answer identifiers
+- Exactly one flawed answer
+- Non-empty sentence content
+- An exact faulty-sentence match
+- Valid fault-type identifiers
+- Complete explanations
+- Complete clue content
+- Four unique verification options
+- Exactly one correct verification strategy
+- Valid source information
+- Complete reveal data
 
-- scoring rules,
-- level progression,
-- progress initialization,
-- challenge-pack structure,
-- unique challenge IDs,
-- source grounding,
-- Creator Lab parsing and validation,
-- deterministic verification choices,
-- server startup and static delivery,
-- method rejection, and
-- missing assets.
+This helps prevent malformed challenge content from breaking the game or producing ambiguous scoring.
 
-## Challenge integrity
+---
 
-Every included challenge contains:
+## Accessibility
 
-- exactly three sentences per answer,
-- one labelled flawed answer,
-- one addressable faulty sentence,
-- one fault category,
-- four verification choices including the correct strategy,
-- an explanation,
-- a clue,
-- a source label,
-- a source URL, and
-- an evidence excerpt.
+Faultline includes accessibility improvements for both keyboard and assistive-technology users.
 
-The automated test suite validates these invariants.
+### Keyboard Support
 
-## Architecture
+Interactive elements can be reached and activated using:
 
-```text
-Browser
-  ├── Daily and practice game
-  ├── localStorage progress
-  ├── Fault Deck mastery
-  └── Creator Lab
-        ├── local structural validation
-        ├── local draft persistence
-        ├── playable preview
-        └── JSON export
+- `Tab`
+- `Shift + Tab`
+- `Enter`
+- `Space`
 
-Node server
-  └── serves static files only
-```
+Focus is deliberately restored or moved after major interface rerenders.
 
-The production server applies a Content Security Policy with `connect-src 'none'`, preventing the application scripts from making runtime network requests.
+### Screen-Reader Support
 
-## Project structure
+The application announces important changes, including:
+
+- Gameplay phase transitions
+- Incorrect selections
+- Creator Lab validation errors
+- Storage limitations
+- Result scores
+- Progress updates
+
+### Semantic States
+
+Faultline uses appropriate semantics for:
+
+- Selected answers
+- Pressed controls
+- Current navigation items
+- Progress indicators
+- Sound-control state
+
+### Visual Accessibility
+
+The interface includes:
+
+- Visible focus states
+- Improved text contrast
+- Reduced-motion support
+- Responsive typography
+- Safe-area spacing on mobile devices
+
+---
+
+## Technical Architecture
+
+Faultline is a lightweight web application built with:
+
+- HTML
+- CSS
+- Modern JavaScript
+- ES modules
+- Node.js
+- Node’s built-in test runner
+- Browser local storage
+
+The application uses a small static Node.js server for local and hosted deployment.
+
+### Main Modules
+
+| File | Purpose |
+|---|---|
+| `public/app.js` | Main application interface, routing, gameplay, storage, and rendering |
+| `public/game-core.js` | Pure scoring, progress, XP, replay, and normalization logic |
+| `public/creator-core.js` | Creator Lab parsing and validation |
+| `public/challenges.js` | Curated challenge data |
+| `public/styles.css` | Visual system, responsive layout, animation, and accessibility styles |
+| `server.mjs` | Static application server and security headers |
+| `tests/` | Content, gameplay, Creator Lab, progress, and server tests |
+
+---
+
+## Security and Privacy
+
+Faultline’s server includes:
+
+- Content Security Policy headers
+- MIME-type handling
+- Path traversal protection
+- Safe static-file resolution
+- Security response headers
+- Controlled extensionless fallback behaviour
+
+Player progress remains within the browser.
+
+Faultline does not require users to create an account or submit personal information.
+
+---
+
+## Project Structure
 
 ```text
 faultline/
 ├── public/
-│   ├── index.html          # application entry point
-│   ├── app.js              # routing, game state, UI, and local persistence
-│   ├── challenges.js       # curated, source-grounded challenge pack
-│   ├── creator-core.js     # Creator Lab builder and validation helpers
-│   ├── game-core.js        # scoring, progress, and challenge validation
-│   ├── styles.css          # responsive visual system and animations
-│   ├── faultline-logo.png  # primary brand logo
-│   ├── favicon.png         # browser icon
-│   └── manifest.webmanifest
+│   ├── app.js
+│   ├── challenges.js
+│   ├── creator-core.js
+│   ├── game-core.js
+│   ├── styles.css
+│   ├── index.html
+│   ├── manifest.webmanifest
+│   ├── faultline-logo.png
+│   ├── favicon.png
+│   └── favicon.svg
+├── docs/
+│   ├── home.png
+│   ├── game.png
+│   └── reveal.png
 ├── tests/
 │   ├── content.test.mjs
 │   ├── creator.test.mjs
 │   ├── game.test.mjs
 │   └── server.test.mjs
-├── docs/
-│   ├── home.png
-│   ├── game.png
-│   ├── reveal.png
-│   └── creator.png
-├── server.mjs              # dependency-free static Node.js server
-├── Dockerfile
-├── render.yaml
-├── DEVPOST.md
-├── DEMO_SCRIPT.md
-├── PRODUCT_DECISIONS.md
 ├── CODEX_FINAL_REVIEW.md
+├── DEMO_SCRIPT.md
+├── DEVPOST.md
 ├── LICENSE
-└── package.json
-```
-
-## Design system
-
-Faultline uses a playful visual language inspired by editorial illustration and colorful puzzle games:
-
-- warm off-white paper background,
-- teal, bright yellow, periwinkle, pink, and coral blocks,
-- heavy black outlines,
-- offset comic-style shadows,
-- flat doodle characters,
-- expressive crack animations, and
-- rounded layouts instead of a conventional education dashboard.
-
-### Primary palette
-
-```text
-Ink        #080808
-Paper      #f4f4f0
-Teal       #23a094
-Yellow     #ffc900
-Periwinkle #90a8ed
-Pink       #ef7dd7
-Coral      #ff6f52
-```
-
-## Codex and GPT-5.6
-
-Faultline separates **AI-assisted development** from the shipped runtime experience.
-
-Codex with GPT-5.6 is used in the development workflow for repository review, implementation, test generation, edge-case analysis, accessibility checks, responsive UI refinement, and final validation. The exact completed work and the submission session should be recorded truthfully using [`CODEX_FINAL_REVIEW.md`](CODEX_FINAL_REVIEW.md), together with the required `/feedback` Session ID.
-
-The deployed application deliberately makes **zero runtime model calls**. This keeps the judging path instant, reproducible, private, and free to test.
-
-## Key product decisions
-
-- Build an educational **game**, not a fact-checking chatbot.
-- Require sentence-level selection instead of a binary answer choice.
-- Score diagnosis and verification separately.
-- Optimize for a two-minute daily habit.
-- Keep evidence and sources visible in every reveal.
-- Use deterministic challenge validation.
-- Keep learner progress and custom drafts local.
-- Ship a focused, complete experience instead of unfinished accounts, multiplayer, and leaderboards.
-
-## Deployment
-
-### Render
-
-The repository includes `render.yaml`.
-
-1. Create a new Render Blueprint from the repository.
-2. Deploy it.
-
-No environment variables or secrets are required.
-
-### Railway
-
-```text
-Start command: node server.mjs
-Health endpoint: /
-```
-
-### Docker
-
-```bash
-docker build -t faultline .
-docker run --rm -p 3000:3000 faultline
-```
-
-## Privacy and educational integrity
-
-- Curated challenges expose their source and evidence.
-- Creator Lab requires one clearly labelled intended fault.
-- Drafts must pass structural validation before preview.
-- Custom content remains local and should be human-reviewed.
-- Learner progress remains in browser storage.
-- The application does not transmit learner data.
-
-## License
-
-MIT
+├── package.json
+├── README.md
+└── server.mjs
