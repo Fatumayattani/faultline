@@ -1,9 +1,18 @@
 import { challenges, categories } from "./challenges.js";
-import { calculateScore, emptyProgress, faultTypes, getLevel } from "./game-core.js";
+import {
+  applyRoundResult,
+  calculateScore,
+  completedChallengeOn,
+  emptyProgress,
+  faultTypes,
+  getLevel,
+  normaliseProgress,
+} from "./game-core.js";
 import { buildCreatorChallenge, challengeToFormValues, verificationStrategies } from "./creator-core.js";
 
 const STORAGE_KEY = "faultline-progress-v1";
 const CREATOR_STORAGE_KEY = "faultline-creator-draft-v1";
+let storageNotice = "";
 
 const faultMeta = {
   "Wrong Cause": { icon: "↯", color: "coral" },
@@ -46,6 +55,7 @@ const state = {
   score: 0,
   startedAt: 0,
   timer: null,
+  focusTarget: null,
   progress: loadProgress(),
   creatorDraft: loadCreatorDraft(),
 };
@@ -59,6 +69,7 @@ function render() {
     app.innerHTML = renderGame();
     bindGame();
     startTimer();
+    restoreFocus();
     return;
   }
 
@@ -71,8 +82,10 @@ function render() {
       ${state.view === "teacher" ? renderTeacher() : ""}
       ${renderFooter()}
       ${renderMobileNav()}
+      ${renderStatusRegion()}
     </div>`;
   bindShell();
+  restoreFocus();
 }
 
 function renderHeader() {
@@ -105,7 +118,7 @@ function renderMobileNav() {
 
 function renderHome() {
   const daily = dailyChallenge();
-  const completedToday = state.progress.lastPlayedDate === todayKey() && state.progress.completedIds.includes(daily.id);
+  const completedToday = completedChallengeOn(state.progress, daily.id, todayKey());
   const level = getLevel(state.progress.totalXp);
   const mastered = masteryRows().filter((item) => item.rate >= 70 && item.attempts > 0).length;
 
@@ -166,7 +179,7 @@ function renderHome() {
       <section class="content-section progress-panel">
         <div class="level-card">
           <div class="level-number">${level.level}</div>
-          <div><span>YOUR CURRENT LEVEL</span><h3>${levelTitle(level.level)}</h3><p>${level.current} / ${level.needed} XP to the next level</p><div class="xp-bar"><i style="width:${level.percent}%"></i></div></div>
+          <div><span>YOUR CURRENT LEVEL</span><h3>${levelTitle(level.level)}</h3><p>${level.current} / ${level.needed} XP to the next level</p><div class="xp-bar" role="progressbar" aria-label="XP toward next level" aria-valuemin="0" aria-valuemax="${level.needed}" aria-valuenow="${level.current}"><i style="width:${level.percent}%"></i></div></div>
         </div>
         <div class="mini-stat"><span class="big-icon">🔥</span><b>${state.progress.streak}</b><span>day streak</span></div>
         <div class="mini-stat"><span class="big-icon">🏆</span><b>${state.progress.completedIds.length}</b><span>faults found</span></div>
@@ -194,18 +207,19 @@ function renderPractice() {
     <main class="page-container view-enter">
       ${pageHero("PRACTICE ARENA", "Pick a fault zone.", "Short rounds, sharp feedback, zero filler. Complete challenges to grow your Fault Deck.")}
       <div class="filter-row">
-        <button class="${state.category === "all" ? "active" : ""}" data-filter="all">All zones</button>
-        ${categories.map((category) => `<button class="${state.category === category.id ? "active" : ""}" data-filter="${category.id}">${category.icon} ${escapeHTML(category.label)}</button>`).join("")}
+        <button class="${state.category === "all" ? "active" : ""}" data-filter="all" aria-pressed="${state.category === "all"}">All zones</button>
+        ${categories.map((category) => `<button class="${state.category === category.id ? "active" : ""}" data-filter="${category.id}" aria-pressed="${state.category === category.id}">${category.icon} ${escapeHTML(category.label)}</button>`).join("")}
       </div>
       <div class="challenge-grid">
         ${list.map((challenge, index) => {
           const completed = state.progress.completedIds.includes(challenge.id);
+          const earnedToday = completedChallengeOn(state.progress, challenge.id, todayKey());
           return `
             <button class="challenge-tile" data-start="${challenge.id}">
               <div class="challenge-tile-top"><span>${categoryFor(challenge.category).icon}</span><i>${completed ? "CLEARED" : String(index + 1).padStart(2, "0")}</i></div>
               <h3>${escapeHTML(challenge.title)}</h3>
               <p>${escapeHTML(challenge.question)}</p>
-              <div class="challenge-tile-footer"><span>Difficulty ${challenge.difficulty}/5</span><b>${completed ? "Replay" : `+${challenge.xp} XP`} →</b></div>
+              <div class="challenge-tile-footer"><span>Difficulty ${challenge.difficulty}/5</span><b>${earnedToday ? "Replay" : `+${challenge.xp} XP`} →</b></div>
             </button>`;
         }).join("")}
       </div>
@@ -225,7 +239,7 @@ function renderDeck() {
               <div class="fault-card-top"><span>${meta.icon}</span>${unlocked ? `<b>LEVEL ${Math.max(1, Math.ceil(correct / 2))}</b>` : `<b>🔒</b>`}</div>
               <h3>${escapeHTML(type)}</h3>
               ${unlocked
-                ? `<p>${correct} correct diagnoses from ${attempts} attempts.</p><div class="mastery-bar"><i style="width:${rate}%"></i></div><strong>${rate}% mastery</strong>`
+                ? `<p>${correct} correct diagnoses from ${attempts} attempts.</p><div class="mastery-bar" role="progressbar" aria-label="${escapeAttribute(type)} mastery" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${rate}"><i style="width:${rate}%"></i></div><strong>${rate}% mastery</strong>`
                 : `<p>Find this fault in a challenge to unlock the card.</p><strong>LOCKED</strong>`}
             </article>`;
         }).join("")}
@@ -291,7 +305,7 @@ function renderTeacher() {
             <label class="field-label" for="source-excerpt">Evidence excerpt or paraphrase</label>
             <textarea id="source-excerpt" name="sourceExcerpt" placeholder="The concise evidence that supports the reveal." rows="4" required></textarea>
 
-            <div id="teacher-error" class="inline-error hidden"></div>
+            <div id="teacher-error" class="inline-error hidden" tabindex="-1"></div>
             <button class="primary-button wide" id="generate-button" type="submit">⚡ Validate & preview</button>
           </form>
           <div class="teacher-preview" id="teacher-preview">
@@ -347,14 +361,15 @@ function renderGame() {
         <button class="icon-button" id="exit-game" aria-label="Exit challenge">←</button>
         <div class="game-progress-wrap">
           <div class="game-progress-label"><span>${challenge.category.toUpperCase()} · DIFFICULTY ${challenge.difficulty}/5</span><span>◷ <b id="timer">${state.elapsed}</b>s</span></div>
-          <div class="game-progress"><span style="width:${progressWidth}%"></span></div>
+      <div class="game-progress" role="progressbar" aria-label="Challenge progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progressWidth}"><span style="width:${progressWidth}%"></span></div>
         </div>
-        <button class="icon-button" id="sound-toggle" aria-label="Toggle sound">${state.soundOn ? "🔊" : "🔇"}</button>
+        <button class="icon-button" id="sound-toggle" aria-label="${state.soundOn ? "Mute sound" : "Turn on sound"}" aria-pressed="${state.soundOn}">${state.soundOn ? "🔊" : "🔇"}</button>
       </header>
       ${state.phase === "inspect" ? renderInspect(challenge) : ""}
       ${state.phase === "diagnose" ? renderDiagnose(challenge) : ""}
       ${state.phase === "verify" ? renderVerify(challenge) : ""}
       ${state.phase === "reveal" ? renderReveal(challenge) : ""}
+      ${renderStatusRegion()}
     </main>`;
 }
 
@@ -363,7 +378,7 @@ function renderInspect(challenge) {
     <section class="round-stage view-enter">
       <div class="round-heading">
         <div class="section-kicker">ROUND 01 · FIND THE CRACK</div>
-        <h1>${escapeHTML(challenge.question)}</h1>
+        <h1 id="round-title" tabindex="-1">${escapeHTML(challenge.question)}</h1>
         <p>One answer contains a precise fault. Tap the sentence where its reasoning breaks.</p>
       </div>
       <div class="answer-grid">
@@ -374,7 +389,7 @@ function renderInspect(challenge) {
         <div class="hint-zone"><button class="text-button" id="hint-button">💡 Use a clue</button>${state.usedHint ? `<span>${escapeHTML(challenge.clue)}</span>` : ""}</div>
         <button class="primary-button" id="lock-crack" ${state.selectedSentence === null ? "disabled" : ""}>Crack it ↗</button>
       </div>
-      ${state.nudge ? `<div class="nudge">✕ ${escapeHTML(state.nudge)}</div>` : ""}
+      ${state.nudge ? `<div class="nudge" id="nudge" role="status">✕ ${escapeHTML(state.nudge)}</div>` : ""}
     </section>`;
 }
 
@@ -386,7 +401,7 @@ function answerCard(label, sentences) {
       <div class="sentence-list">
         ${sentences.map((sentence, index) => {
           const selected = active && state.selectedSentence === index;
-          return `<button class="sentence ${selected ? "selected" : ""}" data-sentence="${index}" data-answer="${label}"><span>${index + 1}</span>${escapeHTML(sentence)}${selected ? `<i class="selected-crack"></i>` : ""}</button>`;
+          return `<button class="sentence ${selected ? "selected" : ""}" data-sentence="${index}" data-answer="${label}" aria-pressed="${selected}"><span>${index + 1}</span>${escapeHTML(sentence)}${selected ? `<i class="selected-crack" aria-hidden="true"></i>` : ""}</button>`;
         }).join("")}
       </div>
       <div class="answer-footer">Tap a sentence to inspect it</div>
@@ -398,7 +413,7 @@ function renderDiagnose(challenge) {
   return `
     <section class="round-stage narrow-stage view-enter">
       <div class="crack-banner"><span>⚡</span>FAULT LOCATED<span>⚡</span></div>
-      <div class="round-heading centered"><div class="section-kicker">ROUND 02 · NAME THE FAULT</div><h1>What kind of mistake did you expose?</h1><p>The same wrong conclusion can come from very different reasoning failures.</p></div>
+      <div class="round-heading centered"><div class="section-kicker">ROUND 02 · NAME THE FAULT</div><h1 id="round-title" tabindex="-1">What kind of mistake did you expose?</h1><p>The same wrong conclusion can come from very different reasoning failures.</p></div>
       <div class="choice-grid">
         ${options.map((type, index) => `<button class="choice-card" data-fault="${escapeAttribute(type)}"><span class="choice-number">0${index + 1}</span><b>${escapeHTML(type)}</b><small>${escapeHTML(faultDescriptions[type])}</small></button>`).join("")}
       </div>
@@ -408,7 +423,7 @@ function renderDiagnose(challenge) {
 function renderVerify(challenge) {
   return `
     <section class="round-stage narrow-stage view-enter">
-      <div class="round-heading centered"><div class="section-kicker">ROUND 03 · VERIFY IT</div><h1>What is the smartest next check?</h1><p>Good judgment is not just spotting doubt. It is knowing how to resolve it.</p></div>
+      <div class="round-heading centered"><div class="section-kicker">ROUND 03 · VERIFY IT</div><h1 id="round-title" tabindex="-1">What is the smartest next check?</h1><p>Good judgment is not just spotting doubt. It is knowing how to resolve it.</p></div>
       <div class="verification-stack">
         ${challenge.verificationOptions.map((strategy, index) => `<button class="verification-option" data-verification="${escapeAttribute(strategy)}"><span>${String.fromCharCode(65 + index)}</span><b>${escapeHTML(strategy)}</b><i>✓</i></button>`).join("")}
       </div>
@@ -417,18 +432,21 @@ function renderVerify(challenge) {
 
 function renderReveal(challenge) {
   const flawedSentences = challenge.flawedAnswer === "A" ? challenge.answerA : challenge.answerB;
+  const sourceLink = challenge.sourceUrl === "#local-source"
+    ? `<span class="local-source-note">Local source note</span>`
+    : `<a href="${escapeAttribute(challenge.sourceUrl)}" target="_blank" rel="noreferrer">${escapeHTML(challenge.sourceLabel)} ↗</a>`;
   return `
     <section class="round-stage result-stage view-enter">
       <div class="result-burst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="result-score-block">
         <div class="section-kicker">✦ ${state.score >= 95 ? "PERFECT CRACK" : state.score >= 75 ? "FAULT FOUND" : "CASE CLOSED"}</div>
         <div class="score-ring"><strong>${state.score}</strong><span>/110</span></div>
-        <h1>${escapeHTML(challenge.faultType)}</h1>
+        <h1 id="round-title" tabindex="-1">${escapeHTML(challenge.faultType)}</h1>
         <p>You found the exact sentence in ${state.elapsed} seconds.</p>
       </div>
       <div class="reveal-grid">
         <div class="reveal-card coral-card"><span>THE FAULT</span><blockquote>“${escapeHTML(flawedSentences[challenge.faultySentenceIndex])}”</blockquote><p>${escapeHTML(challenge.explanation)}</p></div>
-        <div class="reveal-card yellow-card"><span>THE EVIDENCE</span><p class="source-excerpt">${escapeHTML(challenge.sourceExcerpt)}</p><a href="${escapeAttribute(challenge.sourceUrl)}" target="_blank" rel="noreferrer">${escapeHTML(challenge.sourceLabel)} ↗</a></div>
+        <div class="reveal-card yellow-card"><span>THE EVIDENCE</span><p class="source-excerpt">${escapeHTML(challenge.sourceExcerpt)}</p>${sourceLink}</div>
       </div>
       <div class="result-breakdown">
         ${resultPill(true, "Unreliable answer", "20")}
@@ -436,6 +454,7 @@ function renderReveal(challenge) {
         ${resultPill(state.selectedFault === challenge.faultType, "Fault diagnosis", "20")}
         ${resultPill(state.selectedVerification === challenge.verificationStrategy, "Verification move", "20")}
       </div>
+      <div class="score-adjustments" aria-label="Score adjustments">${scoreAdjustments()}</div>
       <div class="result-actions"><button class="secondary-button" id="replay">↻ Replay</button><button class="primary-button" id="next-challenge">Next fault →</button></div>
     </section>`;
 }
@@ -444,9 +463,18 @@ function resultPill(correct, label, points) {
   return `<div class="result-pill ${correct ? "correct" : "missed"}"><span>${correct ? "✓" : "✕"}</span><span>${escapeHTML(label)}</span><b>${correct ? `+${points}` : "+0"}</b></div>`;
 }
 
+function scoreAdjustments() {
+  const adjustments = [];
+  if (state.score === 110) adjustments.push("Speed bonus +10");
+  if (state.usedHint) adjustments.push("Clue −10");
+  if (state.mistakes) adjustments.push(`Crack attempts −${Math.min(20, state.mistakes * 5)}`);
+  return adjustments.length ? adjustments.map((item) => `<span>${escapeHTML(item)}</span>`).join("") : "<span>No score penalties</span>";
+}
+
 function bindShell() {
   document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => {
     state.view = button.dataset.view;
+    state.focusTarget = "main h1";
     render();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }));
@@ -456,12 +484,14 @@ function bindShell() {
   document.querySelectorAll("[data-category]").forEach((button) => button.addEventListener("click", () => {
     state.category = button.dataset.category;
     state.view = "practice";
+    state.focusTarget = "main h1";
     render();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }));
 
   document.querySelectorAll("[data-filter]").forEach((button) => button.addEventListener("click", () => {
     state.category = button.dataset.filter;
+    state.focusTarget = `[data-filter="${CSS.escape(state.category)}"]`;
     render();
   }));
 
@@ -469,6 +499,7 @@ function bindShell() {
     if (!window.confirm("Reset all local Faultline progress?")) return;
     state.progress = emptyProgress();
     saveProgress();
+    state.focusTarget = "#reset-progress";
     render();
   });
 
@@ -483,6 +514,7 @@ function bindGame() {
   document.querySelector("#exit-game")?.addEventListener("click", exitGame);
   document.querySelector("#sound-toggle")?.addEventListener("click", () => {
     state.soundOn = !state.soundOn;
+    state.focusTarget = "#sound-toggle";
     render();
   });
 
@@ -490,11 +522,13 @@ function bindGame() {
     state.selectedAnswer = button.dataset.answer;
     state.selectedSentence = Number(button.dataset.sentence);
     state.nudge = "";
+    state.focusTarget = `[data-answer="${button.dataset.answer}"][data-sentence="${button.dataset.sentence}"]`;
     render();
   }));
 
   document.querySelector("#hint-button")?.addEventListener("click", () => {
     state.usedHint = true;
+    state.focusTarget = "#hint-button";
     render();
   });
 
@@ -503,6 +537,7 @@ function bindGame() {
   document.querySelectorAll("[data-fault]").forEach((button) => button.addEventListener("click", () => {
     state.selectedFault = button.dataset.fault;
     state.phase = "verify";
+    state.focusTarget = "#round-title";
     render();
   }));
 
@@ -522,9 +557,10 @@ function handleCreatorPreview(event) {
   if (errors.length) {
     errorBox.innerHTML = `<b>Fix ${errors.length === 1 ? "this" : "these"} before previewing:</b><ul>${errors.map((error) => `<li>${escapeHTML(error)}</li>`).join("")}</ul>`;
     errorBox.classList.remove("hidden");
-    preview.innerHTML = emptyTeacherPreview();
-    state.creatorDraft = null;
-    localStorage.removeItem(CREATOR_STORAGE_KEY);
+    preview.innerHTML = state.creatorDraft ? renderCreatorDraft(state.creatorDraft) : emptyTeacherPreview();
+    bindCreatorPreviewActions();
+    errorBox.setAttribute("role", "alert");
+    errorBox.focus({ preventScroll: true });
     return;
   }
 
@@ -546,7 +582,7 @@ function clearCreatorForm() {
   const form = document.querySelector("#teacher-form");
   form?.reset();
   state.creatorDraft = null;
-  localStorage.removeItem(CREATOR_STORAGE_KEY);
+  safeStorageRemove(CREATOR_STORAGE_KEY);
   const preview = document.querySelector("#teacher-preview");
   const errorBox = document.querySelector("#teacher-error");
   if (preview) preview.innerHTML = emptyTeacherPreview();
@@ -608,6 +644,7 @@ function resetRound(keepChallenge) {
   state.elapsed = 0;
   state.score = 0;
   state.startedAt = Date.now();
+  state.focusTarget = "#round-title";
   render();
 }
 
@@ -615,6 +652,7 @@ function exitGame() {
   stopTimer();
   state.active = null;
   state.view = "practice";
+  state.focusTarget = "main h1";
   render();
 }
 
@@ -629,12 +667,14 @@ function lockCrack() {
       ? "You found the unstable answer, but not the sentence causing the crack."
       : "That answer is holding up. Compare the two explanations again.";
     if (state.mistakes >= 2) state.usedHint = true;
+    state.focusTarget = "#lock-crack";
     render();
     return;
   }
   if (state.soundOn) playTone(true);
   state.nudge = "";
   state.phase = "diagnose";
+  state.focusTarget = "#round-title";
   render();
 }
 
@@ -651,6 +691,7 @@ function finalizeRound(strategy) {
   state.phase = "reveal";
   updateProgress(state.active);
   if (state.soundOn) playTone(state.score >= 80);
+  state.focusTarget = "#round-title";
   render();
 }
 
@@ -686,60 +727,36 @@ function updateProgress(challenge) {
     usedHint: state.usedHint,
     completedAt: new Date().toISOString(),
   };
-  const today = todayKey();
-  const last = state.progress.lastPlayedDate;
-  const yesterday = new Date(`${today}T00:00:00Z`);
-  yesterday.setUTCDate(yesterday.getUTCDate() - 1);
-  const yesterdayKey = yesterday.toISOString().slice(0, 10);
-  const streak = last === today ? state.progress.streak : last === yesterdayKey ? state.progress.streak + 1 : 1;
-  const record = state.progress.mastery[challenge.faultType] || { correct: 0, attempts: 0 };
-
-  state.progress = {
-    ...state.progress,
-    totalXp: state.progress.totalXp + Math.round((challenge.xp * state.score) / 100),
-    streak,
-    lastPlayedDate: today,
-    completedIds: state.progress.completedIds.includes(challenge.id) ? state.progress.completedIds : [...state.progress.completedIds, challenge.id],
-    results: [...state.progress.results, result].slice(-100),
-    mastery: {
-      ...state.progress.mastery,
-      [challenge.faultType]: {
-        attempts: record.attempts + 1,
-        correct: record.correct + (state.selectedFault === challenge.faultType ? 1 : 0),
-      },
-    },
-  };
+  state.progress = applyRoundResult(state.progress, challenge, result, todayKey());
   saveProgress();
 }
 
 function loadCreatorDraft() {
   try {
-    const parsed = JSON.parse(localStorage.getItem(CREATOR_STORAGE_KEY) || "null");
+    const parsed = JSON.parse(safeStorageGet(CREATOR_STORAGE_KEY) || "null");
     if (!parsed) return null;
-    const { errors } = buildCreatorChallenge(challengeToFormValues(parsed), parsed.id || `local-${Date.now()}`);
-    return errors.length ? null : parsed;
+    const { challenge, errors } = buildCreatorChallenge(challengeToFormValues(parsed), parsed.id || `local-${Date.now()}`);
+    return errors.length ? null : challenge;
   } catch {
     return null;
   }
 }
 
 function saveCreatorDraft() {
-  if (state.creatorDraft) localStorage.setItem(CREATOR_STORAGE_KEY, JSON.stringify(state.creatorDraft));
+  if (state.creatorDraft) safeStorageSet(CREATOR_STORAGE_KEY, JSON.stringify(state.creatorDraft));
 }
 
 function loadProgress() {
   try {
-    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-    if (!parsed) return emptyProgress();
-    const base = emptyProgress();
-    return { ...base, ...parsed, mastery: { ...base.mastery, ...(parsed.mastery || {}) } };
+    const parsed = JSON.parse(safeStorageGet(STORAGE_KEY) || "null");
+    return normaliseProgress(parsed);
   } catch {
     return emptyProgress();
   }
 }
 
 function saveProgress() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(state.progress));
+  safeStorageSet(STORAGE_KEY, JSON.stringify(state.progress));
 }
 
 function masteryRows() {
@@ -788,11 +805,57 @@ function playTone(success) {
 }
 
 function navButton(view, label) {
-  return `<button class="${state.view === view ? "active" : ""}" data-view="${view}">${label}</button>`;
+  return `<button class="${state.view === view ? "active" : ""}" data-view="${view}" ${state.view === view ? 'aria-current="page"' : ""}>${label}</button>`;
 }
 
 function mobileNavButton(view, icon, label) {
-  return `<button class="${state.view === view ? "active" : ""}" data-view="${view}"><span>${icon}</span><small>${label}</small></button>`;
+  return `<button class="${state.view === view ? "active" : ""}" data-view="${view}" ${state.view === view ? 'aria-current="page"' : ""}><span aria-hidden="true">${icon}</span><small>${label}</small></button>`;
+}
+
+function renderStatusRegion() {
+  return `<div class="visually-hidden" id="app-status" role="status" aria-live="polite">${escapeHTML(storageNotice)}</div>`;
+}
+
+function restoreFocus() {
+  if (!state.focusTarget) return;
+  const selector = state.focusTarget;
+  state.focusTarget = null;
+  window.requestAnimationFrame(() => document.querySelector(selector)?.focus({ preventScroll: true }));
+}
+
+function safeStorageGet(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    setStorageNotice("Browser storage is unavailable. Progress will continue for this session only.");
+    return null;
+  }
+}
+
+function safeStorageSet(key, value) {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    setStorageNotice("Browser storage is unavailable. Progress will continue for this session only.");
+    return false;
+  }
+}
+
+function safeStorageRemove(key) {
+  try {
+    localStorage.removeItem(key);
+    return true;
+  } catch {
+    setStorageNotice("Browser storage is unavailable. Changes apply to this session only.");
+    return false;
+  }
+}
+
+function setStorageNotice(message) {
+  storageNotice = message;
+  const status = document.querySelector?.("#app-status");
+  if (status) status.textContent = message;
 }
 
 function logo(compact = false) {

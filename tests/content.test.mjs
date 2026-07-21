@@ -13,6 +13,8 @@ test("every challenge has one addressable fault and source grounding", () => {
     assert.deepEqual(errors, [], `${challenge.id}: ${errors.join(", ")}`);
     const flawed = challenge.flawedAnswer === "A" ? challenge.answerA : challenge.answerB;
     assert.ok(flawed[challenge.faultySentenceIndex]);
+    assert.equal(new Set(challenge.verificationOptions).size, 4);
+    assert.match(challenge.sourceUrl, /^https?:\/\//);
   }
 });
 

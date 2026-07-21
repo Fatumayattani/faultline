@@ -26,6 +26,11 @@ test("server serves the complete no-key application", async () => {
     assert.equal(home.status, 200);
     const html = await home.text();
     assert.match(html, /Faultline/);
+    assert.match(home.headers.get("content-security-policy"), /connect-src 'none'/);
+
+    const head = await fetch("http://127.0.0.1:3199/app.js", { method: "HEAD" });
+    assert.equal(head.status, 200);
+    assert.equal(await head.text(), "");
 
     const creator = await fetch("http://127.0.0.1:3199/creator");
     assert.equal(creator.status, 200);
@@ -36,6 +41,9 @@ test("server serves the complete no-key application", async () => {
 
     const missingAsset = await fetch("http://127.0.0.1:3199/missing.css");
     assert.equal(missingAsset.status, 404);
+
+    const traversal = await fetch("http://127.0.0.1:3199/%2e%2e%2fserver.mjs");
+    assert.equal(traversal.status, 403);
   } finally {
     child.kill("SIGTERM");
     await Promise.race([once(child, "exit"), new Promise((resolve) => setTimeout(resolve, 1000))]);

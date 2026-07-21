@@ -1,32 +1,104 @@
-# Final Codex + GPT-5.6 review
+# Faultline — Final Codex Review
 
-The Build Week submission requires a `/feedback` Session ID from an official Codex interface. Use one focused session for the final substantive pass.
+Faultline is an Education-track submission for OpenAI Build Week. This document records the final repository review and implementation work completed with Codex on July 21, 2026.
 
-## Recommended prompt
+## Primary Codex Session
+
+- **Model:** GPT-5.6 Sol
+- **/feedback Session ID:** `019f8395-17af-7d20-b0d6-e4af9f9b292b`
+- **Repository:** `Fatumayattani/faultline`
+- **Runtime architecture:** No API key, account, database, paid service, or external model call required
+
+## Scope of the Review
+
+Codex inspected the complete repository, including:
+
+- Core gameplay flow
+- Challenge data and validation
+- Scoring and XP calculations
+- Daily progress and replay handling
+- Browser storage
+- Creator Lab
+- Accessibility
+- Responsive layouts
+- Static server security
+- Automated tests
+- README accuracy
+
+The existing visual identity and no-API architecture were preserved.
+
+## Work Completed
+
+### Scoring and Progress
+
+- Corrected speed-bonus eligibility so a perfect round requires:
+  - No clue usage
+  - No incorrect fault selections
+  - Correct diagnosis
+  - Correct verification strategy
+- Prevented scores from producing excessive XP rewards.
+- Limited XP rewards to once per challenge per UTC day.
+- Added a separate daily reward ledger so replay protection remains intact even after older gameplay history is removed.
+- Corrected daily-completion tracking.
+- Kept gameplay history bounded to 100 results.
+
+### Storage and Creator Lab
+
+- Added progress normalization for malformed or legacy local-storage data.
+- Made unavailable or full browser storage a non-blocking condition.
+- Preserved gameplay in memory when persistence is unavailable.
+- Preserved the latest valid Creator Lab draft when a temporary edit fails validation.
+- Normalized unsafe source URLs before rendering.
+- Kept Creator Lab entirely local and API-free.
+
+### Challenge Integrity
+
+- Strengthened challenge validation for:
+  - Unique challenge IDs
+  - Exactly two answers
+  - Exactly one flawed answer
+  - A faulty sentence that exists verbatim in the flawed answer
+  - Valid categories and difficulty levels
+  - Valid diagnosis and verification identifiers
+  - Unique verification choices
+  - Exactly one correct verification strategy
+  - Complete reveal information
+  - Valid source URLs
+- Replaced three broad source links with more directly supporting references.
+
+### Accessibility and Responsive Design
+
+- Improved keyboard focus restoration after interface rerenders.
+- Added visible shared focus states.
+- Added screen-reader announcements for:
+  - Phase changes
+  - Errors
+  - Incorrect selections
+  - Persistence failures
+  - Final scores
+- Added appropriate selected, pressed, current, and progress semantics.
+- Added reduced-motion support.
+- Improved locked-card text contrast.
+- Improved tablet navigation and mobile safe-area spacing.
+
+### Server and Security
+
+- Preserved the static no-API server architecture.
+- Verified Content Security Policy and security headers.
+- Expanded coverage for:
+  - `HEAD` requests
+  - Traversal attempts
+  - Malformed paths
+  - Static asset serving
+  - Extensionless fallback behavior
+
+## Tests
+
+The automated test suite increased from 12 to 18 passing tests.
+
+Final result:
 
 ```text
-You are completing the final engineering pass for Faultline, an Education-track Build Week submission.
-
-Read the entire repository before changing anything. The product must remain dependency-free at runtime and must not require an API key, database, account, or external network call.
-
-Please:
-1. Review the complete game flow and no-API Creator Lab for functional bugs.
-2. Strengthen challenge validation without changing the six-sentence gameplay format.
-3. Review keyboard accessibility, focus states, labels, contrast, and mobile layout.
-4. Add or improve automated tests for any edge cases you find.
-5. Run npm run check and fix every failure.
-6. Review README.md, DEVPOST.md, and DEMO_SCRIPT.md so all technical claims match the code.
-7. Summarize every file changed, each decision made, tests run, and any remaining limitations.
-
-Do not add authentication, a database, paid services, runtime model calls, or unnecessary dependencies.
-```
-
-## After Codex finishes
-
-1. Review the diff yourself.
-2. Run `npm run check` again.
-3. Test `npm start` in a fresh terminal.
-4. Record the exact Codex contributions in `DEVPOST.md` and the video script.
-5. Run `/feedback` from the same official Codex session.
-6. Paste the returned Session ID into Devpost.
-7. Do not claim work that is absent from the session or repository diff.
+Tests: 18
+Passed: 18
+Failed: 0

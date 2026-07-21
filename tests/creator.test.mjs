@@ -32,3 +32,11 @@ test("verification options are deterministic and contain four unique choices", (
   assert.equal(new Set(first).size, 4);
   assert.ok(first.includes("Run the code"));
 });
+
+test("creator normalises unsafe source URLs to a local source note", () => {
+  const values = challengeToFormValues(challenges[0]);
+  values.sourceUrl = "javascript:alert(1)";
+  const { challenge, errors } = buildCreatorChallenge(values, "safe-url-test");
+  assert.deepEqual(errors, []);
+  assert.equal(challenge.sourceUrl, "#local-source");
+});
